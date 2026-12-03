@@ -128,8 +128,6 @@ label.f input:focus{border-color:rgba(255,255,255,.4)}
 #paywall .why{color:#cfcfd6;font-size:14.5px;margin-top:8px;line-height:1.4}
 #paywall .why b{color:#ffd34d}
 #paywall .pro-feats{text-align:left;margin:18px auto 0;max-width:340px}
-.proprev{position:absolute;top:10.6cqh;left:50%;translate:-50% 0;z-index:9;pointer-events:none;background:linear-gradient(135deg,#fff5cc 0%,#ffd34d 38%,#f2a93b 70%,#ffe7a0 100%);color:#2a1a00;font-size:2.7cqw;font-weight:900;letter-spacing:.08em;padding:.9cqw 2.6cqw .7cqw;border-radius:99px;display:none;box-shadow:0 1cqw 4cqw rgba(0,0,0,.35)}
-.preview .proprev{display:block}
 .wmc{position:absolute;right:3.5cqw;bottom:4.4cqh;z-index:9;pointer-events:none;display:none;align-items:center;gap:1.2cqw;font-size:2.6cqw;font-weight:800;color:rgba(255,255,255,.75);background:rgba(0,0,0,.35);backdrop-filter:blur(6px);padding:1.1cqw 2.2cqw;border-radius:99px}
 .wmc svg{width:3.2cqw;height:3.2cqw}
 .free .wmc{display:flex}
@@ -878,7 +876,7 @@ label.f input:focus{border-color:rgba(255,255,255,.4)}
       </div>
       <label class="f" style="margin-top:14px">Intro line (optional)<input id="fIntro" maxlength="110" placeholder="Hundreds of options. Only 10 made the cut."></label>
       <div style="margin-top:16px"><label class="f">Main color theme</label><div class="themes" id="themes"></div></div>
-      <div style="margin-top:18px"><label class="f">Music mode</label><div class="sub" style="margin:4px 0 0">Pick a song and the whole story is timed to it: slides change on the beat and the #1 lands on the drop.</div><div class="songs" id="songs"></div></div>
+      <div style="margin-top:18px"><label class="f">Music mode</label><div class="sub" style="margin:4px 0 0">Pick a song and the whole story is timed to it: slides change on the beat and the #1 lands on the drop. <b style="color:#ffd34d">PRO only.</b> Tap ▶ to hear a sample.</div><div class="songs" id="songs"></div></div>
     </div>
 
     <div class="panel">
@@ -899,8 +897,7 @@ label.f input:focus{border-color:rgba(255,255,255,.4)}
           <div class="price"><b data-price>€19.99</b><span data-per>/month</span></div>
           <small class="price-note" data-note></small>
           <button class="pill pro-btn pro-cta" data-upgrade>Upgrade to PRO</button>
-          <button class="pro-alt" data-preview>Preview PRO for free</button>
-          <div class="pro-soon" data-soon>PRO checkout opens soon. Until then you can preview every PRO feature in your own story.</div>
+          <div class="pro-soon" data-soon>PRO checkout opens soon. Check back shortly to unlock everything.</div>
         </div>
       </div>
     </div>
@@ -937,7 +934,6 @@ label.f input:focus{border-color:rgba(255,255,255,.4)}
     <div id="slides"></div>
     <div id="soundGate"><button><span class="big"><svg viewBox="0 0 24 24" fill="#0b0b0d"><path d="M6 3.5l15 8.5-15 8.5z"/></svg></span><b>Play with sound</b><small>This story is timed to music</small></button></div>
     <div class="paused-ind"><span><svg viewBox="0 0 24 24" fill="#fff"><path d="M7 4l13 8-13 8z"/></svg></span></div>
-    <div class="proprev">✦ PRO PREVIEW</div>
     <div class="wmc"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="currentColor"/><g fill="#0b0b0d"><rect x="15" y="31" width="10.5" height="16" rx="2.2"/><rect x="26.75" y="18" width="10.5" height="29" rx="2.2"/><rect x="38.5" y="36" width="10.5" height="11" rx="2.2"/></g></svg>Made with Top 10 Maker</div>
     <div class="legal">Top 10 Maker · not affiliated with Spotify</div>
   </div>
@@ -953,8 +949,7 @@ label.f input:focus{border-color:rgba(255,255,255,.4)}
   <div class="price"><b data-price>€19.99</b><span data-per>/month</span></div>
   <small class="price-note" data-note></small>
   <button class="pill pro-btn pro-cta" data-upgrade>Upgrade to PRO</button>
-  <button class="pro-alt" data-preview>Preview PRO for free</button>
-  <div class="pro-soon" data-soon>PRO checkout opens soon. Until then you can preview every PRO feature in your own story.</div>
+  <div class="pro-soon" data-soon>PRO checkout opens soon. Check back shortly to unlock everything.</div>
 </div></div>
 <div class="toast" id="toast"></div>
 
@@ -1189,7 +1184,7 @@ async function unpack(str){
   if(kind==='z'){const s=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return JSON.parse(await new Response(s).text())}
   return JSON.parse(new TextDecoder().decode(bytes));
 }
-const cleanData=()=>({title:state.title,intro:state.intro,by:state.by,theme:state.theme,seed:state.seed,song:state.song||'',pro:isPro()?1:0,items:state.items.map(i=>({name:i.name,cap:i.cap,img:i.img}))});
+const cleanData=()=>({title:state.title,intro:state.intro,by:state.by,theme:state.theme,seed:state.seed,song:isPro()?(state.song||''):'',pro:isPro()?1:0,items:state.items.map(i=>({name:i.name,cap:i.cap,img:i.img}))});
 async function shareLink(data){return location.href.split('#')[0]+'#s='+await pack(data)}
 $('#share').onclick=async()=>{
   if(!validate())return;
@@ -1197,7 +1192,6 @@ $('#share').onclick=async()=>{
   try{await navigator.clipboard.writeText(url)}catch(e){prompt('Copy your link:',url)}
   if(location.protocol==='file:')toast('Link copied. Links only work once the site is online. Use “Download as file” to share it now.');
   else if(url.length>12000)toast('Link copied, but it’s long because of uploaded photos. Image links or “Download as file” work better.');
-  else if(!isPro()&&state.song)toast('Link copied! Free stories play without music. Go PRO to share with Music Mode.');
   else toast('Share link copied!');
 };
 $('#download').onclick=async()=>{
@@ -1214,9 +1208,7 @@ $('#download').onclick=async()=>{
 $('#shuffle').onclick=()=>{if(!isPro())return openPaywall('<b>Shuffle designs</b> is a PRO feature: reroll your story into a fresh mix of 37 designs, as often as you like.');state.seed=(Math.random()*4294967296)>>>0;save();if(validate()){openPlayer(cleanData(),true);toast('New design mix!')}else toast('New design mix ready. Fill in your list to see it.')};
 $('#reset').onclick=()=>{if(confirm('Clear everything?')){state=fromTemplate('blank');save();renderEditor()}};
 function validate(){const n=state.items.filter(i=>i.name.trim()).length;if(!state.title?.trim()){toast('Give your top 10 a title first');$('#fTitle').focus();return false}if(n<10){toast(`Fill in all 10 names (${n}/10 done)`);return false}return true}
-$('#play').onclick=$('#playTop').onclick=()=>{if(!validate())return;const d=cleanData();
-  if(!isPro()&&state.song){d.__preview=1;toast('Previewing PRO. Music Mode is PRO, so free share links play without music.')}
-  openPlayer(d,true)};
+$('#play').onclick=$('#playTop').onclick=()=>{if(validate())openPlayer(cleanData(),true)};
 
 /* =============== STORY BUILDER =============== */
 const story_bg = new Bg($('#storyCanvas'));
@@ -1317,7 +1309,7 @@ const SCENE_POOL = ['aura','contour','ripple','streak','burst','lava','marble','
 function buildSlides(d){
   const it=d.items, T=d.theme||'frost', i0=THEME_KEYS.indexOf(T);
   const rand=rng(d.seed ?? hashStr((d.title||'')+it.map(i=>i.name).join('|')));
-  const pro=!!(d.pro||d.__preview);
+  const pro=!!d.pro;
   const th=n=>THEME_KEYS[(i0+n)%5];
   const ph=(x,cls='',st='')=>`<div class="ph ${cls}" style="${st}${x.img?`;background-image:${cssUrl(x.img)}`:''}" ${x.img?'':'data-noimg'}>${x.img?'':`<div class="ini">${esc(initials(x.name))}</div>`}</div>`;
   const cap=(x,d0)=>x.cap?`<div class="cap a" style="--d:${d0}">${esc(x.cap)}</div>`:'';
@@ -1399,7 +1391,7 @@ function openPlayer(data,editable){
   $('#player').classList.remove('hidden');document.body.style.overflow='hidden';
   const sc=document.querySelector('.sumc');sumCtx=sc.getContext('2d');
   story_bg.set(slides[0].scene,slides[0].theme,{instant:true,speed:slides[0].speed||1,focus:slides[0].focus||[0,0]});
-  $('#phone').classList.toggle('preview',!!data.__preview&&!data.pro);$('#phone').classList.toggle('free',!data.pro&&!data.__preview);
+  $('#phone').classList.toggle('free',!data.pro);
   playing=true;setupMusic(data);setPaused(false);go(0,true);
   if(music)startMusic(editable);
 }
@@ -1473,11 +1465,9 @@ function renderPro(){
 }
 function openPaywall(why){document.querySelector('#paywall [data-why]').innerHTML=why||'Unlock everything Top 10 Maker can do.';document.querySelector('#paywall [data-soon]').classList.remove('show');$('#paywall').classList.add('show')}
 const closePaywall=()=>$('#paywall').classList.remove('show');
-function previewPro(){closePaywall();if(!validate())return;const d=cleanData();d.__preview=1;openPlayer(d,true);toast('PRO preview: this is how your story looks with PRO.')}
 document.addEventListener('click',e=>{
   const pb=e.target.closest('[data-plan]');if(pb){plan=pb.dataset.plan;renderPro();return}
   const up=e.target.closest('[data-upgrade]');if(up){up.closest('[data-plan-card]').querySelector('[data-soon]').classList.add('show');return}
-  if(e.target.closest('[data-preview]')){previewPro();return}
   if(e.target.closest('.pw-x')||e.target===$('#paywall'))closePaywall();
 });
 $('#goPro').onclick=()=>openPaywall();
@@ -1493,7 +1483,7 @@ let audio=null,music=null,gateOpen=false,beatPtr=0,envNow=0,fadeT=0;
 function beatAt(sg,i){const B=sg.beats,n=B.length,per=(B[n-1]-B[0])/(n-1);return i<0?B[0]+i*per:i>=n?B[n-1]+(i-n+1)*per:B[i]}
 function setupMusic(d){
   const sg=SONGS[d.song];music=null;$('#phone').classList.remove('music','muted');
-  if(!sg||!(d.pro||d.__preview))return; /* Music Mode is PRO */
+  if(!sg||!d.pro)return; /* Music Mode is PRO */
   const wi=slides.findIndex(s=>s.kind==='win');if(wi<0)return;
   let pre=0;for(let i=0;i<wi;i++)pre+=BEATS_PER[slides[i].kind]||8;
   let b=sg.win-pre;const bi=[];
@@ -1554,6 +1544,7 @@ const PV_PLAY='<svg viewBox="0 0 24 24" fill="#fff"><path d="M7 4l13 8-13 8z"/><
 const NOTE_SVG='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 17.5a3 3 0 1 1-2-2.83V5l12-2.5v12a3 3 0 1 1-2-2.83V6.9L9 8.55z"/></svg>';
 const OFF_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 12h3l5-5v10l-5-5M16 9l5 6M21 9l-5 6"/></svg>';
 function renderSongs(){
+  if(!isPro()&&state.song){state.song='';save()}
   const cur=state.song||'';
   $('#songs').innerHTML=`<button class="song off ${cur===''?'on':''}" data-s=""><span class="ic">${OFF_SVG}</span><span><b>No music</b><small>Classic timing</small></span></button>`+
     Object.entries(SONGS).map(([k,sg])=>`<button class="song ${cur===k?'on':''}" data-s="${k}"><span class="ic">${NOTE_SVG}</span><span><b>${esc(sg.name)}${isPro()?'':'<span class="probadge">PRO</span>'}${cur===k?'<span class="eqi"><i></i><i></i><i></i></span>':''}</b><small>${esc(sg.sub)}</small></span><span class="pv" data-pv="${k}" title="Preview">${PV_PLAY}</span></button>`).join('');
@@ -1567,8 +1558,9 @@ $('#songs').onclick=e=>{
     if(pv.readyState>=1)go2();else pv.addEventListener('loadedmetadata',go2,{once:true});
     pvBtn=pb;pb.classList.add('playing');pb.innerHTML=PV_STOP;pvT=setTimeout(stopPreview,12000);return}
   const b=e.target.closest('.song');if(!b)return;
+  if(b.dataset.s&&!isPro())return openPaywall('<b>Music Mode</b> is a PRO feature: your whole story timed to a song, with the #1 landing on the drop.');
   state.song=b.dataset.s;save();renderSongs();
-  toast(!state.song?'Music off':isPro()?'Music mode on: '+SONGS[state.song].name:'Music Mode is PRO. You can preview it now; free share links play without music.');
+  toast(state.song?'Music mode on: '+SONGS[state.song].name:'Music off');
 };
 
 /* =============== LOOP =============== */
