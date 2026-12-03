@@ -359,6 +359,42 @@ label.f input:focus{border-color:rgba(255,255,255,.4)}
 /* ===== shared motion ===== */
 .on .slideR{animation:slideR 1s cubic-bezier(.2,.9,.2,1) both;animation-delay:calc(var(--d,0) * 1s)}
 @keyframes slideR{from{opacity:0;transform:translateX(40cqw) rotate(var(--r,0deg))}to{opacity:1;transform:rotate(var(--r,0deg))}}
+.inkui .ptop .logo,.inkui .ptop .logo .wt em{color:#0b0b0d;transition:color .4s}
+.inkui .ptop .logo svg g{fill:#fff}
+.inkui .bar{background:rgba(0,0,0,.2)}.inkui .bar i{background:#0b0b0d}
+.inkui .legal{color:rgba(0,0,0,.5)}
+.B-solid{justify-content:center;color:#0b0b0d}
+.B-solid .bs-k{font-size:5cqw;font-weight:800;letter-spacing:-.01em}
+.B-solid .bs-n{font-size:13cqw;font-weight:900;font-stretch:110%;letter-spacing:-.045em;line-height:.95;margin-top:1.4cqh;text-wrap:balance;overflow-wrap:break-word;hyphens:auto}
+.B-solid .ph{width:40cqw;aspect-ratio:1;margin-top:4cqh;border-radius:2cqw;box-shadow:0 2cqw 6cqw rgba(0,0,0,.22)}
+.B-solid .ph .ini{font-size:14cqw}
+.B-solid .bs-c{font-size:4.3cqw;font-weight:600;margin-top:2.6cqh;line-height:1.3;max-width:82cqw;text-wrap:balance}
+.B-square{justify-content:center;align-items:center}
+.B-square .ph{width:72cqw;aspect-ratio:1;border-radius:1.2cqw;box-shadow:0 3cqw 10cqw rgba(0,0,0,.5);flex:none}
+.B-square .ph .ini{font-size:26cqw}
+.B-square .meta{margin-top:4.5cqh}
+.B-text{justify-content:center}
+.B-text .bt-l{font-size:5.4cqw;font-weight:700;color:var(--accent2);letter-spacing:-.01em}
+.B-text .ph{width:21cqw;aspect-ratio:1;border-radius:50%;margin-top:3.4cqh}
+.B-text .ph .ini{font-size:8cqw}
+.B-text .bt-n{font-size:15cqw;font-weight:900;font-stretch:72%;font-style:italic;text-transform:uppercase;letter-spacing:-.025em;line-height:.9;margin-top:2.6cqh;text-wrap:balance;overflow-wrap:break-word;hyphens:auto}
+.B-row{padding-top:16cqh}
+.B-row .br-top{display:flex;align-items:flex-end;gap:3.4cqw}
+.B-row .br-n{font-size:17cqw;font-weight:900;font-style:italic;font-stretch:66%;color:var(--accent);line-height:.82;letter-spacing:-.04em;flex:none}
+.B-row .br-t{font-size:8cqw;font-weight:800;font-stretch:112%;letter-spacing:-.03em;line-height:1;text-wrap:balance;overflow-wrap:break-word;hyphens:auto;padding-bottom:.4cqh}
+.B-row>.ph{width:100%;flex:1;max-height:50cqh;margin-top:3.6cqh;border-radius:1.4cqw}
+.B-row>.ph .ini{font-size:30cqw}
+.B-quote{justify-content:center;color:#0b0b0d}
+.B-quote .bq-m{font-size:32cqw;line-height:1;font-weight:900;height:15cqw;overflow:hidden;margin-bottom:1cqh}
+.B-quote .bq-t{font-size:var(--qs,9cqw);font-weight:800;letter-spacing:-.03em;line-height:1.06;text-wrap:balance;overflow-wrap:break-word}
+.B-quote .bq-by{display:flex;align-items:center;gap:3cqw;margin-top:5cqh;font-size:4.4cqw;font-weight:700;line-height:1.2}
+.B-quote .bq-by small{display:block;font-size:3.4cqw;font-weight:700;opacity:.65;margin-bottom:.4cqh}
+.B-quote .bq-by .ph{width:14cqw;aspect-ratio:1;border-radius:50%;flex:none}
+.B-quote .bq-by .ph .ini{font-size:6cqw}
+.B-photo{padding-top:0}
+.B-photo>.ph{position:absolute;inset:0;z-index:-2}
+.B-photo>.ph .ini{font-size:44cqw}
+.B-photo .ttl{font-size:11cqw}
 .slideL,.slideR{opacity:0}
 .on .kb{animation:kb 9s ease-out forwards}
 @keyframes kb{from{transform:scale(1.18)}to{transform:scale(1)}}
@@ -1184,6 +1220,16 @@ const LAYOUTS = {
   comic:(r,x,c)=>({shade:SH.low,html:`<div class="slide L-comic"><div class="cp pop" style="--r:-2deg;--r0:8deg"><div class="cp-in">${c.ph(x)}</div><div class="cp-cap">MEANWHILE, AT No. ${r}…</div><div class="burst cp-b pop" style="--d:.6">No.<b>${r}</b></div></div><div class="cp-name a" style="--d:.8">${esc(x.name)}!</div>${c.cap(x,1)}</div>`}),
 };
 const RANK_POOL = Object.keys(LAYOUTS);
+/* calm, Wrapped-style slides: plain type, simple rise-in, no gimmicks. Mixed in between the special designs. */
+const BASIC = {
+  b_solid:(r,x,c)=>({shade:'var(--accent2)',calm:1,ink:1,html:`<div class="slide B-solid"><div class="bs-k a">No. ${r}</div><div class="bs-n a" style="--d:.15">${esc(x.name)}</div>${c.ph(x,'a','--d:.35')}${x.cap?`<div class="bs-c a" style="--d:.55">${esc(x.cap)}</div>`:''}</div>`}),
+  b_square:(r,x,c)=>({shade:SH.heavy,calm:1,html:`<div class="slide B-square">${c.ph(x,'a','--d:.05')}${c.meta(r,x,'c',.3)}</div>`}),
+  b_text:(r,x,c)=>({shade:SH.heavy,calm:1,html:`<div class="slide B-text"><div class="bt-l a">Coming in at number ${r}</div>${c.ph(x,'a','--d:.2')}<div class="bt-n a" style="--d:.35">${esc(x.name)}</div>${c.cap(x,.6)}</div>`}),
+  b_row:(r,x,c)=>({shade:SH.mid,calm:1,html:`<div class="slide B-row"><div class="br-top"><div class="br-n a">#${r}</div><div class="br-t a" style="--d:.15">${esc(x.name)}</div></div>${c.ph(x,'a','--d:.3')}${c.cap(x,.5)}</div>`}),
+  b_quote:(r,x,c)=>{const q=x.cap||`Number ${r}. No debate.`;return {shade:'var(--accent)',calm:1,ink:1,html:`<div class="slide B-quote" style="--qs:${q.length>60?'7.2cqw':q.length>34?'8.4cqw':'10cqw'}"><div class="bq-m a">“</div><div class="bq-t a" style="--d:.15">${esc(q)}</div><div class="bq-by a" style="--d:.45">${c.ph(x)}<div><small>No. ${r} of 10</small>${esc(x.name)}</div></div></div>`}},
+  b_photo:(r,x,c)=>({shade:'linear-gradient(180deg,rgba(14,14,16,.3),rgba(14,14,16,0) 22%,rgba(14,14,16,0) 50%,rgba(14,14,16,.94) 80%)',calm:1,html:`<div class="slide B-photo">${c.ph(x,'kb')}<div class="meta bottomMeta"><div class="lbl a" style="--d:.3">No. ${r} of 10</div><div class="ttl a" style="--d:.45">${esc(x.name)}</div>${c.cap(x,.65)}</div></div>`}),
+};
+const ALL_LAYOUTS = Object.assign({}, LAYOUTS, BASIC);
 const SCENE_POOL = ['aura','contour','ripple','streak','burst','lava','marble','prism'];
 
 function buildSlides(d){
@@ -1216,15 +1262,19 @@ function buildSlides(d){
   else add({scene:pickScene('prism'),theme:th(2),dur:4600,shade:SH.heavy,html:`<div class="slide s-count2"><div class="k a">Ten spots.<br>We start at the bottom.</div><div class="cgrid">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<span class="${n===10?'hot':''}" style="--d:${.25+n*.11}">${n}</span>`).join('')}</div><div class="small a" style="--d:1.9">Tap to skip ahead. Hold to pause.</div></div>`});
 
   /* ranks 10..4 get 7 unique designs from the library; 3 and 2 get medals */
-  const picks=shuffle(RANK_POOL,rand).slice(0,7);
+  /* 3 or 4 of the 7 rank slides are calm basics, never two in a row, so the special designs feel special */
+  const nb=3+(rand()<.5?1:0);let slots;
+  do{slots=shuffle([0,1,2,3,4,5,6],rand).slice(0,nb).sort((a,b)=>a-b)}while(slots.some((v,i)=>i&&v-slots[i-1]<2));
+  const bq=shuffle(Object.keys(BASIC),rand),sq=shuffle(RANK_POOL,rand);
+  const picks=[0,1,2,3,4,5,6].map(i=>slots.includes(i)?bq.shift():sq.shift());
   for(let r=10;r>=2;r--){
     const x=it[r-1];
     if(r===3) add({scene:pickScene('lava'),theme:'ember',speed:2.2,dur:4200,shade:'radial-gradient(ellipse 90% 50% at 40% 50%,rgba(14,14,16,.9) 30%,rgba(14,14,16,.4) 75%,rgba(14,14,16,0) 100%)',html:`<div class="slide s-serious"><div class="w a">Okay.</div><div class="w a" style="--d:.35">Now it’s</div><div class="w a" style="--d:.6">getting</div><div class="w big shake" style="--d:.95;opacity:0">serious.</div><div class="small a" style="--d:1.5">Here comes your top 3.</div></div>`});
     let o;
     if(r<=3){const m=r===3?['BRONZE','#6b3d1c','#e8a067','#ffd9b3']:['SILVER','#5b636d','#e6ebf2','#ffffff'];
       o={focus:[0,.3],html:`<div class="slide L-medal" style="--m1:${m[1]};--m2:${m[2]};--m3:${m[3]}"><div class="medal-t a">${m[0]}</div><div class="medal pop" style="--d:.2;--r0:-45deg">${ph(x)}<div class="mn pop" style="--d:.8">${r}</div></div>${meta(r,x,'c',.5)}</div>`};}
-    else o=LAYOUTS[picks[10-r]](r,x,ctx);
-    add({scene:pickScene(),theme:th((10-r)%5),dur:o.dur||6000,shade:o.shade||SH.dark,focus:o.focus||[0,0],layout:r<=3?'medal':picks[10-r],html:o.html});
+    else o=ALL_LAYOUTS[picks[10-r]](r,x,ctx);
+    add({scene:pickScene(o.calm?(rand()<.5?'aura':'marble'):undefined),speed:o.calm?.6:1,ink:o.ink,theme:th((10-r)%5),dur:o.dur||6000,shade:o.shade||SH.dark,focus:o.focus||[0,0],layout:r<=3?'medal':picks[10-r],html:o.html});
   }
 
   add({scene:pickScene('burst'),theme:th(1),speed:2.6,dur:4000,shade:'radial-gradient(circle at 50% 50%,rgba(14,14,16,.88) 20%,rgba(14,14,16,.5) 55%,rgba(14,14,16,0) 80%)',html:`<div class="slide s-drum"><div class="k a">And the <b>number one</b> spot goes to</div><div class="dots a" style="--d:.5"><i></i><i></i><i></i></div></div>`});
@@ -1285,6 +1335,7 @@ function go(i,first,auto){
   prevIdx=cur;
   [...$('#bars').children].forEach((b,k)=>b.firstChild.style.width=k<cur?'100%':'0%');
   const s=slides[cur];
+  $('#phone').classList.toggle('inkui',!!s.ink);
   if(!first)story_bg.set(s.scene,s.theme,{speed:s.speed||1,focus:s.focus||[0,0]});
 }
 const next=()=>{if(cur<slides.length-1)go(cur+1)};
