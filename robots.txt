@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://tnitef434-create.github.io/top10/sitemap.xml
