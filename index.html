@@ -913,7 +913,7 @@ label.f input:focus{border-color:rgba(255,255,255,.4)}
       <div class="rows" id="rows"></div>
     </div>
 
-    <div class="panel pro-panel" id="proPanel">
+    <div class="panel pro-panel" id="proPanel"><a id="pro"></a>
       <div class="pro-top">
         <div><div class="pro-h">Go <em>PRO</em></div><div class="sub" style="margin-top:8px">For people who want their top 10 to hit like a premiere.</div></div>
         <div class="plan-t"><button data-plan="month" class="on">Monthly</button><button data-plan="year">Yearly<em>save up to 46%</em></button></div>
@@ -1206,7 +1206,7 @@ async function unpack(str){
   return JSON.parse(new TextDecoder().decode(bytes));
 }
 const cleanData=()=>({title:state.title,intro:isPro()?state.intro:'',by:isPro()?state.by:'',theme:(isPro()||FREE_THEMES.includes(state.theme))?state.theme:'frost',seed:state.seed,song:isPro()?(state.song||''):'',pro:tier(),items:state.items.map((i,k)=>({name:i.name,cap:isPro()?i.cap:'',img:(isPro()||k<3)?i.img:''}))});
-async function shareLink(data){return location.href.split('#')[0]+'#s='+await pack(data)}
+async function shareLink(data){return location.href.split('?')[0].split('#')[0]+'#s='+await pack(await signData(data))}
 $('#share').onclick=async()=>{
   if(!validate())return;
   const url=await shareLink(cleanData());
@@ -1218,7 +1218,7 @@ $('#share').onclick=async()=>{
 $('#download').onclick=async()=>{
   if(!isPlus())return openPaywall('<b>Download as file</b> is a PRO+ feature: a standalone story file, with the music packed inside.','plus');
   if(!validate())return;
-  const data=JSON.stringify(cleanData()).replace(/</g,'\\u003c');
+  const data=JSON.stringify(await signData(cleanData())).replace(/</g,'\\u003c');
   let aud='';const sg=SONGS[state.song];
   if(sg){try{const src=window.__TOP10_AUDIO__||sg.src;const b=await (await fetch(src)).blob();aud=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});aud='<script>window.__TOP10_AUDIO__='+JSON.stringify(aud)+'<\/script>'}catch(e){toast('Couldn’t pack the song into the file (open the site from a web server). The file will play without music.')}}
   const html=PRISTINE.replace('<head>','<head><script>window.__TOP10__='+data+'<\/script>'+aud);
@@ -1465,9 +1465,30 @@ $('#slides').addEventListener('click',async e=>{
 });
 
 /* =============== PRO =============== */
-/* No checkout yet: isPro() is always false until payments are connected. */
-const PRO_KEY='top10maker.pro';
-function tier(){try{const v=localStorage.getItem(PRO_KEY);return v==='2'?2:v==='1'?1:0}catch(e){return 0}}
+/* Payments: Stripe Checkout through the /api functions on Cloudflare Pages. */
+const SITE='';                      /* the Cloudflare address, used by downloaded files (file://) */
+const API=(location.protocol==='file:'?SITE:'')+'/api/';
+const LIC_KEY='top10maker.license';
+function license(){try{return JSON.parse(localStorage.getItem(LIC_KEY))||null}catch(e){return null}}
+function setLicense(l){try{if(l&&l.tier&&l.token)localStorage.setItem(LIC_KEY,JSON.stringify({tier:l.tier,exp:l.exp,token:l.token}));else localStorage.removeItem(LIC_KEY)}catch(e){}}
+function tier(){const l=license();return l&&l.exp>Date.now()?(l.tier===2?2:l.tier===1?1:0):0}
+async function api(path,body){const r=await fetch(API+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body||{})});const j=await r.json().catch(()=>({error:'The payment server is not reachable.'}));if(!r.ok||j.error)throw new Error(j.error||'Request failed');return j}
+async function sha256hex(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const storyHash=d=>{const {pro,sig,...rest}=d;return sha256hex(JSON.stringify(rest))};
+/* stamp a story with the creator's plan so viewers get the PRO version; unpaid stays free */
+async function signData(d){const l=license();if(d.sig&&!l)return d; /* re-sharing someone else's stamped story keeps its stamp */
+  d={...d};delete d.sig;if(!(d.pro>0)||!l){d.pro=0;return d}
+  try{const r=await api('sign',{token:l.token,hash:await storyHash(d)});if(r.tier>0&&r.sig){d.pro=r.tier;d.sig=r.sig}else d.pro=0}catch(e){d.pro=0}return d}
+/* viewers: only trust a PRO stamp the server confirms */
+async function verifyData(d){if(!(d.pro>0))return {...d,pro:0};if(!d.sig)return {...d,pro:0};
+  try{const r=await api('check',{hash:await storyHash(d),tier:d.pro,sig:d.sig});return r.ok?d:{...d,pro:0}}catch(e){return {...d,pro:0}}}
+async function startCheckout(tierName,btn){const t0=btn&&btn.textContent;if(btn){btn.textContent='Opening checkout…';btn.disabled=true}
+  try{const r=await api('checkout',{tier:tierName,plan});location.href=r.url}catch(e){if(btn){btn.textContent=t0;btn.disabled=false}const sn=btn&&btn.closest('.tier')?.querySelector('[data-soon]');if(sn){sn.textContent=e.message;sn.classList.add('show')}else toast(e.message)}}
+async function openPortal(){const l=license();if(!l)return;toast('Opening your subscription…');try{const r=await api('portal',{token:l.token});location.href=r.url}catch(e){toast(e.message)}}
+async function refreshLicense(){const l=license();if(!l)return;try{const r=await api('status',{token:l.token});const before=tier();setLicense(r);if(tier()!==before)location.reload()}catch(e){}}
+async function handlePaid(){const m=location.search.match(/[?&]paid=([^&]+)/);if(!m)return false;
+  history.replaceState(null,'',location.pathname+location.hash);
+  try{const r=await api('verify',{session_id:decodeURIComponent(m[1])});if(r.tier>0){setLicense(r);sessionStorage.setItem('t10welcome',r.tier);location.reload();return true}toast('Payment not completed yet.')}catch(e){toast(e.message)}return false}
 function isPro(){return tier()>=1}
 function isPlus(){return tier()>=2}
 const FREE_POOL=['card','numeral','bleed'];
@@ -1494,16 +1515,16 @@ function tierHTML(k){const t=TIERS[k];return `<div class="tier ${k==='plus'?'plu
 function renderPro(){
   document.querySelectorAll('[data-tiers]').forEach(el=>el.innerHTML=tierHTML('pro')+tierHTML('plus'));
   document.querySelectorAll('[data-plan]').forEach(b=>b.classList.toggle('on',b.dataset.plan===plan));
-  if(isPro()){$('#goPro').textContent=isPlus()?'✦ PRO+':'✦ PRO';document.querySelectorAll('.probadge').forEach(b=>b.remove())}if(isPlus())document.querySelectorAll('.plusbadge:not(.song .plusbadge)').forEach(b=>b.remove());
+  if(isPro()){$('#goPro').textContent=(isPlus()?'✦ PRO+':'✦ PRO')+' · Manage';document.querySelectorAll('[data-upgrade=pro]').forEach(b=>{b.textContent='You have PRO';b.disabled=true});document.querySelectorAll('.probadge').forEach(b=>b.remove())}if(isPlus())document.querySelectorAll('.plusbadge:not(.song .plusbadge)').forEach(b=>b.remove());
 }
 function openPaywall(why,tier){focusTier=tier||'';renderPro();document.querySelector('#paywall [data-why]').innerHTML=why||'Pick your plan and unlock everything Top 10 Maker can do.';$('#paywall').classList.add('show')}
 const closePaywall=()=>{$('#paywall').classList.remove('show');if(focusTier){focusTier='';setTimeout(renderPro,300)}};
 document.addEventListener('click',e=>{
   const pb=e.target.closest('[data-plan]');if(pb){plan=pb.dataset.plan;renderPro();return}
-  const up=e.target.closest('[data-upgrade]');if(up){up.closest('.tier').querySelector('[data-soon]').classList.add('show');return}
+  const up=e.target.closest('[data-upgrade]');if(up){if(up.dataset.upgrade==='pro'&&!isPro())startCheckout('pro',up);else up.closest('.tier').querySelector('[data-soon]').classList.add('show');return}
   if(e.target.closest('.pw-x')||e.target===$('#paywall'))closePaywall();
 });
-$('#goPro').onclick=()=>openPaywall();
+$('#goPro').onclick=()=>isPro()?openPortal():openPaywall();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#paywall').classList.contains('show'))closePaywall()});
 
 /* =============== MUSIC MODE =============== */
@@ -1619,9 +1640,12 @@ requestAnimationFrame(loop);
 /* =============== BOOT =============== */
 renderTemplates();renderEditor();renderPro();
 (async()=>{
-  if(window.__TOP10__){openPlayer(window.__TOP10__,false);return}
+  if(await handlePaid())return;
+  const w=sessionStorage.getItem('t10welcome');if(w){sessionStorage.removeItem('t10welcome');toast(w==='2'?'Welcome to PRO+! Everything is unlocked.':'Welcome to PRO! Everything is unlocked.')}
+  refreshLicense();
+  if(window.__TOP10__){openPlayer(await verifyData(window.__TOP10__),false);return}
   const m=location.hash.match(/^#s=(.+)$/);
-  if(m){try{openPlayer(await unpack(m[1]),false)}catch(e){toast('That link looks broken.')}}
+  if(m){try{openPlayer(await verifyData(await unpack(m[1])),false)}catch(e){toast('That link looks broken.')}}
 })();
 </script>
 </body>
